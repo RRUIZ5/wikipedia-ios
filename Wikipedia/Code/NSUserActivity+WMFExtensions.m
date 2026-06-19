@@ -71,6 +71,17 @@ __attribute__((annotate("returns_localized_nsstring"))) static inline NSString *
     }
     NSUserActivity *activity = [self wmf_pageActivityWithName:@"Places"];
     activity.webpageURL = articleURL;
+    NSString *name = [activityURL wmf_valueForQueryKey:@"name"];
+    NSString *latitude = [activityURL wmf_valueForQueryKey:@"lat"];
+    NSString *longitude = [activityURL wmf_valueForQueryKey:@"long"];
+
+    if (name != nil && latitude != nil && longitude != nil) {
+        NSMutableDictionary *userInfo = [activity.userInfo mutableCopy] ?: [NSMutableDictionary dictionary];
+        userInfo[@"name"] = name;
+        userInfo[@"latitude"] = latitude;
+        userInfo[@"longitude"] = longitude;
+        activity.userInfo = userInfo;
+    }
     return activity;
 }
 

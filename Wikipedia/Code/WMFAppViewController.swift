@@ -1209,6 +1209,18 @@ final class WMFAppViewController: UITabBarController, AppTabBarDelegate {
             if let articleURL = activity.wmf_linkURL() {
                 placesViewController.updateViewModeToMap()
                 placesViewController.showArticleURL(articleURL)
+            } else if let userInfo = activity.userInfo,
+                      let name = userInfo["name"] as? String,
+                      let latitudeString = userInfo["latitude"] as? String,
+                      let latitude = Double(latitudeString),
+                      let longitudeString = userInfo["longitude"] as? String,
+                      let longitude = Double(longitudeString) {
+                placesViewController.placesDeepLinkData = PlacesDeepLinkData(
+                    name: name,
+                    latitude: latitude,
+                    longitude: longitude
+                )
+                placesViewController.moveMapToDeepLinkLocation()
             }
 
         case .random:

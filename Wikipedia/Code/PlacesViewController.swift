@@ -68,6 +68,8 @@ class PlacesViewController: ArticleLocationCollectionViewController, UISearchBar
         }
     }
 
+    var placesDeepLinkData: PlacesDeepLinkData?
+
     lazy fileprivate var placeSearchService: PlaceSearchService! = {
         return PlaceSearchService(dataStore: self.dataStore)
     }()
@@ -254,6 +256,7 @@ class PlacesViewController: ArticleLocationCollectionViewController, UISearchBar
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         ArticleTabsFunnel.shared.logIconImpression(interface: .places, project: nil)
+        moveMapToDeepLinkLocation()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -556,6 +559,19 @@ class PlacesViewController: ArticleLocationCollectionViewController, UISearchBar
 
             mapView.setRegion(region, animated: true)
         }
+    }
+
+    func moveMapToDeepLinkLocation() {
+        guard let placesDeepLinkData, viewIfLoaded != nil else { return }
+        mapRegion = region(
+            thatFits: MKCoordinateRegion(
+                center: CLLocationCoordinate2D(
+                    latitude: placesDeepLinkData.latitude,
+                    longitude: placesDeepLinkData.longitude
+                ),
+                span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)
+            )
+        )
     }
 
     func region(thatFits articles: [WMFArticle]) -> MKCoordinateRegion {
@@ -2633,4 +2649,10 @@ extension PlacesViewController: YearInReviewBadgeDelegate {
     func updateYIRBadgeVisibility() {
         updateProfileButton()
     }
+}
+
+struct PlacesDeepLinkData {
+    let name: String
+    let latitude: Double
+    let longitude: Double
 }
