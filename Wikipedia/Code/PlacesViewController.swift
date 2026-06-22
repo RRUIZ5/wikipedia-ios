@@ -563,14 +563,13 @@ class PlacesViewController: ArticleLocationCollectionViewController, UISearchBar
 
     func moveMapToDeepLinkLocation() {
         guard let placesDeepLinkData, viewIfLoaded != nil else { return }
-        mapRegion = region(
-            thatFits: MKCoordinateRegion(
-                center: CLLocationCoordinate2D(
-                    latitude: placesDeepLinkData.latitude,
-                    longitude: placesDeepLinkData.longitude
-                ),
-                span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)
-            )
+        mapRegion = MKCoordinateRegion(
+            center: CLLocationCoordinate2D(
+                latitude: placesDeepLinkData.latitude,
+                longitude: placesDeepLinkData.longitude
+            ),
+            latitudinalMeters: 200,
+            longitudinalMeters: 200
         )
     }
 
@@ -2574,7 +2573,7 @@ extension PlacesViewController: MKMapViewDelegate {
 extension PlacesViewController {
     override func locationManager(_ locationManager: LocationManagerProtocol, didUpdate location: CLLocation) {
         super.locationManager(locationManager, didUpdate: location)
-        guard panMapToNextLocationUpdate else {
+        guard panMapToNextLocationUpdate, placesDeepLinkData == nil else {
             return
         }
         panMapToNextLocationUpdate = false
